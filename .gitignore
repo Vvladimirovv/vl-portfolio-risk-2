@@ -1,0 +1,12 @@
+# real Supabase project settings - never commit, copy config.example.js instead
+config.js
+# local backups and OS junk
+_backup/
+._*
+.DS_Store
+Thumbs.db
+node_modules/
+
+# not part of the project
+Internal Investment*.pdf
+vl-portfolio-risk/

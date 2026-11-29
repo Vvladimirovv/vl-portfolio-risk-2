@@ -1,0 +1,10 @@
+{
+  "name": "vl-portfolio-risk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portfolio and risk dashboard (browser app + Supabase). Tests cover the risk maths only.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}

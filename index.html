@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VL Finance Risk System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="auth-screen" class="auth-screen">
+      <form id="auth-form" class="auth-card">
+        <div class="brand">
+          <span class="brand-mark">VL</span>
+          <div>
+            <strong>Risk System</strong>
+            <span>Internal capital control</span>
+          </div>
+        </div>
+        <h2 id="auth-title">Log in</h2>
+        <label>Email<input name="email" type="email" required autocomplete="email" /></label>
+        <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password" /></label>
+        <p id="auth-error" class="auth-error"></p>
+        <button class="primary-button" type="submit" id="auth-submit">Log in</button>
+        <button class="link-button" type="button" id="auth-toggle">Need an account? Sign up</button>
+      </form>
+    </div>
+
+    <div class="app-shell is-hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">VL</span>
+          <div>
+            <strong>Risk System</strong>
+            <span>Internal capital control</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard" title="Dashboard">
+            <span data-icon="dashboard"></span>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-view="positions" title="Positions">
+            <span data-icon="positions"></span>
+            <span>Positions</span>
+          </button>
+          <button class="nav-item" data-view="journal" title="Trade Journal">
+            <span data-icon="journal"></span>
+            <span>Journal</span>
+          </button>
+          <button class="nav-item" data-view="scenarios" title="Scenarios">
+            <span data-icon="scenario"></span>
+            <span>Scenarios</span>
+          </button>
+          <button class="nav-item" data-view="analytics" title="Risk Analytics">
+            <span data-icon="analytics"></span>
+            <span>Risk Analytics</span>
+          </button>
+          <button class="nav-item" data-view="controls" title="Controls">
+            <span data-icon="controls"></span>
+            <span>Controls</span>
+          </button>
+        </nav>
+        <div class="account-info">
+          <span id="account-email"></span>
+          <button class="secondary-button logout-button" id="logout-button" type="button">Log out</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Internal Investment Risk Management</p>
+            <h1 id="view-title">Portfolio Risk Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="secondary-button" id="sync-prices" title="Sync live prices"><span data-icon="sync"></span>Sync prices</button>
+            <button class="secondary-button" id="take-snapshot" title="Take snapshot"><span data-icon="snapshot"></span>Snapshot</button>
+            <button class="primary-button" id="open-position-modal"><span data-icon="plus"></span>Add position</button>
+          </div>
+        </header>
+        <div class="market-strip">
+          <label>Market data key<input id="market-api-key" type="password" placeholder="Twelve Data API key" /></label>
+          <label>Reporting currency<input id="reporting-currency" value="EUR" readonly /></label>
+          <span id="price-sync-status">Live sync: CoinGecko for crypto. Add Twelve Data key for stocks, ETFs and other non-crypto instruments.</span>
+          <span id="fx-sync-status">FX conversion: sync required.</span>
+        </div>
+
+        <section id="dashboard-view" class="view active-view">
+          <div class="metrics-grid" id="metrics-grid"></div>
+
+          <div class="content-grid">
+            <section class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Exposure</p>
+                  <h2>Portfolio Structure</h2>
+                </div>
+                <select id="dashboard-portfolio-filter" class="compact-select"></select>
+              </div>
+              <div class="exposure-bars" id="asset-exposure-bars"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Macro</p>
+                  <h2>Theme Concentration</h2>
+                </div>
+              </div>
+              <div id="theme-alerts" class="alert-list"></div>
+            </section>
+
+            <section class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Concentration</p>
+                  <h2>Largest Positions</h2>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Value</th>
+                      <th>Allocation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="largest-positions"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Capital</p>
+                  <h2>Portfolios</h2>
+                </div>
+              </div>
+              <div id="portfolio-cards" class="portfolio-stack"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Data quality</p>
+                  <h2>Market Data Health</h2>
+                </div>
+              </div>
+              <div id="data-health-list" class="alert-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="positions-view" class="view">
+          <div class="toolbar">
+            <input id="position-search" type="search" placeholder="Search asset, class, tag..." />
+          </div>
+          <div class="table-wrap panel-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Class</th>
+                  <th>Entry</th>
+                  <th>Current</th>
+                  <th>Size</th>
+                  <th>Value</th>
+                  <th>Unrealized P/L</th>
+                  <th>Return</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="positions-table"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="journal-view" class="view">
+          <div class="journal-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Long-term</p>
+                  <h2>Investment Theses</h2>
+                </div>
+              </div>
+              <div id="thesis-list" class="journal-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Execution quality</p>
+                  <h2>Trade Journal</h2>
+                </div>
+              </div>
+              <div id="trade-journal-list" class="journal-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="scenarios-view" class="view">
+          <div class="simulator-layout">
+            <form id="scenario-form" class="panel form-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Stress testing</p>
+                  <h2>Scenario Engine</h2>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label>Preset<select name="preset" id="scenario-preset">
+                  <option value="custom">Custom</option>
+                  <option value="riskoff">Risk-off shock</option>
+                  <option value="usd-squeeze">USD squeeze</option>
+                  <option value="crypto-drawdown">Crypto drawdown</option>
+                  <option value="rates-shock">Rates shock</option>
+                </select></label>
+                <label>All positions %<input name="allShock" type="number" step="0.1" value="0" /></label>
+                <label>Crypto %<input name="cryptoShock" type="number" step="0.1" value="0" /></label>
+                <label>Equity / ETF %<input name="equityShock" type="number" step="0.1" value="0" /></label>
+                <label>Forex %<input name="forexShock" type="number" step="0.1" value="0" /></label>
+                <label>Risk-on theme %<input name="riskOnShock" type="number" step="0.1" value="0" /></label>
+              </div>
+            </form>
+            <div id="scenario-output" class="simulation-output"></div>
+          </div>
+        </section>
+
+        <section id="analytics-view" class="view">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">Historical data</p>
+              <h2>Volatility, VaR &amp; Correlation</h2>
+            </div>
+            <button class="secondary-button" id="sync-history"><span data-icon="sync"></span>Sync history</button>
+          </div>
+          <div id="analytics-status" class="market-strip"></div>
+          <div class="content-grid">
+            <section class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Per position</p>
+                  <h2>Volatility &amp; VaR</h2>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Ann. Volatility</th>
+                      <th>1D VaR 95%</th>
+                      <th>1D VaR 99%</th>
+                      <th>History</th>
+                    </tr>
+                  </thead>
+                  <tbody id="volatility-table"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Portfolio</p>
+                  <h2>Aggregate VaR</h2>
+                </div>
+              </div>
+              <div id="portfolio-var" class="metrics-grid"></div>
+            </section>
+
+            <section class="panel wide">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Diversification</p>
+                  <h2>Correlation Matrix</h2>
+                </div>
+              </div>
+              <div class="table-wrap" id="correlation-matrix"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Currency</p>
+                  <h2>Currency Exposure</h2>
+                </div>
+              </div>
+              <div id="currency-exposure-bars" class="exposure-bars"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Track record</p>
+                  <h2>Sharpe, Sortino &amp; Drawdown</h2>
+                </div>
+              </div>
+              <div id="performance-ratios" class="metrics-grid"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="controls-view" class="view">
+          <div class="controls-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Capital & Cash</p>
+                  <h2>Book Funding</h2>
+                </div>
+              </div>
+              <form id="capital-form" class="form-grid">
+                <label>Portfolio<select name="portfolioId" id="capital-portfolio"></select></label>
+                <label>Action<select name="action">
+                  <option value="deposit">Deposit</option>
+                  <option value="withdrawal">Withdrawal</option>
+                  <option value="set-capital">Set capital</option>
+                  <option value="set-cash">Set cash</option>
+                </select></label>
+                <label>Amount EUR<input name="amount" type="number" min="0" step="0.01" required /></label>
+                <label>Note<input name="note" placeholder="New capital, withdrawal, correction..." /></label>
+                <button class="primary-button" type="submit"><span data-icon="save"></span>Apply movement</button>
+              </form>
+              <div id="capital-summary" class="portfolio-stack"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Instrument Master</p>
+                  <h2>Canonical Instruments</h2>
+                </div>
+              </div>
+              <div class="table-wrap compact-table">
+                <table>
+                  <thead><tr><th>ID</th><th>Symbol</th><th>Class</th><th>Quote CCY</th><th>Provider Symbol</th><th>Quality</th></tr></thead>
+                  <tbody id="instrument-master-table"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Rules</p>
+                  <h2>Configurable Risk Limits</h2>
+                </div>
+              </div>
+              <form id="risk-rules-form" class="form-grid">
+                <label>Gross exposure / NAV %<input name="maxGrossExposurePct" type="number" min="0" step="5" /></label>
+                <label>Position concentration %<input name="maxPositionConcentrationPct" type="number" min="0" step="1" /></label>
+                <label>Theme concentration %<input name="maxThemeConcentrationPct" type="number" min="0" step="1" /></label>
+                <button class="primary-button" type="submit"><span data-icon="save"></span>Save rules</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Snapshots</p>
+                  <h2>Historical NAV</h2>
+                </div>
+              </div>
+              <div id="snapshot-list" class="journal-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Audit</p>
+                  <h2>Immutable Activity Log</h2>
+                </div>
+              </div>
+              <div id="audit-log-list" class="journal-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="position-modal">
+      <form id="position-form" class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Manual entry</p>
+            <h2>Add Position</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-position-modal" title="Close"><span data-icon="close"></span></button>
+        </div>
+        <div class="form-grid">
+          <label>Asset / Ticker<input name="ticker" required /></label>
+          <label>Market symbol<input name="marketSymbol" placeholder="NVDA, EUR/USD, BTC/USD" /></label>
+          <label>Quote currency<select name="quoteCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option></select></label>
+          <label>Asset class<select name="assetClass" id="asset-class-select"></select></label>
+          <label>Portfolio<select name="portfolioId" id="portfolio-select"></select></label>
+          <label>Entry price<input name="entryPrice" type="number" min="0" step="any" required /></label>
+          <label>Position size<input name="quantity" type="number" min="0" step="0.0001" required /></label>
+          <label>Currency<select name="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option></select></label>
+          <label>Date opened<input name="dateOpened" type="date" required /></label>
+          <label>Realized P/L<input name="realizedPnl" type="number" step="0.01" value="0" /></label>
+          <label>Conviction<select name="conviction"><option>Medium</option><option>High</option><option>Low</option></select></label>
+          <label>Holding period<input name="holdingPeriod" placeholder="e.g. 3 years" /></label>
+        </div>
+        <label class="wide-label">Macro tags<input name="tags" placeholder="Risk-on, Liquidity, USD negative" /></label>
+        <label class="wide-label">Investment thesis<textarea name="thesis" rows="3"></textarea></label>
+        <label class="wide-label">Catalysts<textarea name="catalysts" rows="2"></textarea></label>
+        <label class="wide-label">Risks / Invalidations<textarea name="risks" rows="2"></textarea></label>
+        <label class="wide-label">Trade journal<textarea name="journal" rows="3" placeholder="Entry reason, confidence, result, lessons learned"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-position-modal">Cancel</button>
+          <button class="primary-button" type="submit"><span data-icon="save"></span>Save position</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="add-lot-modal">
+      <form id="add-lot-form" class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Existing position</p>
+            <h2>Add To Position</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-lot-modal" title="Close"><span data-icon="close"></span></button>
+        </div>
+        <input name="positionId" type="hidden" />
+        <div class="form-grid">
+          <label>Position<input name="ticker" readonly /></label>
+          <label>Mode<select name="mode">
+            <option value="amount">Invest amount</option>
+            <option value="quantity">Add quantity</option>
+          </select></label>
+          <label>Amount EUR<input name="amount" type="number" min="0" step="0.01" /></label>
+          <label>Quantity<input name="quantity" type="number" min="0" step="0.00000001" /></label>
+          <label>Fill price<input name="price" type="number" min="0" step="any" required /></label>
+          <label>Quote currency<select name="quoteCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>JPY</option></select></label>
+        </div>
+        <p class="form-help">Amount mode converts EUR to the quote currency and calculates quantity. Average entry is updated automatically.</p>
+        <div class="modal-actions">
+          <button type="button" id="cancel-lot-modal">Cancel</button>
+          <button class="primary-button" type="submit"><span data-icon="plus"></span>Add lot</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="config.js"></script>
+    <script src="db.js"></script>
+    <script src="risk-math.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
