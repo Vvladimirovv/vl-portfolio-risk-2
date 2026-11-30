@@ -631,8 +631,10 @@ button:disabled {
   grid-template-columns: 1fr 1fr;
 }
 
+/* Compact tables sit in half-width panels: size them to their content instead of a
+   fixed 640px minimum. If the content really is wider, .table-wrap still scrolls. */
 .compact-table table {
-  min-width: 640px;
+  min-width: 0;
 }
 
 .form-grid {
